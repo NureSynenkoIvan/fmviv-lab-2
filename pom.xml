@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>ua.nure.kz</groupId>
+    <artifactId>Lab2</artifactId>
+    <version>1.0-SNAPSHOT</version>
+
+    <properties>
+        <maven.compiler.release>23</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <key.version>3.0.0</key.version>
+
+        <main.class>ua.nure.kz.CheckersApp</main.class>
+    </properties>
+
+    <dependencies>
+
+        <!-- The KeY desktop GUI (Swing). Pulls in the whole engine at runtime. -->
+        <dependency>
+            <groupId>org.key-project</groupId>
+            <artifactId>key.ui</artifactId>
+            <version>${key.version}</version>
+        </dependency>
+
+        <!--
+          key.ui declares key.core/key.util as *runtime* dependencies, so they
+          are not on the compile classpath. ContractChecker compiles against
+          their API (KeYEnvironment, Contract, ImmutableSet, ...), so declare
+          them explicitly with compile scope.
+        -->
+        <dependency>
+            <groupId>org.key-project</groupId>
+            <artifactId>key.core</artifactId>
+            <version>${key.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.key-project</groupId>
+            <artifactId>key.util</artifactId>
+            <version>${key.version}</version>
+        </dependency>
+
+        <!--
+          SLF4J API for compile scope (ContractChecker logs through it). This is
+          only the API; the runtime binding (logback-classic) already arrives
+          transitively via key.ui, so console output still works.
+        -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.18</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+
+            <!--
+              Quick run without building a jar:
+                mvn compile exec:java                       (launches the GUI)
+                mvn compile exec:java -Dexec.mainClass=ua.nure.kz.ContractChecker -Dexec.args="examples"
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                </configuration>
+            </plugin>
+
+            <!--
+              Build a standalone runnable desktop app:
+                mvn clean package
+                java -jar target/Lab2-1.0-SNAPSHOT-app.jar
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.6.0</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <shadedArtifactAttached>true</shadedArtifactAttached>
+                            <shadedClassifierName>app</shadedClassifierName>
+                            <transformers>
+                                <!-- Merge META-INF/services files from all KeY deps. -->
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                                <transformer
+                                    implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${main.class}</mainClass>
+                                </transformer>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <!-- Avoid "Invalid signature file" errors from signed deps. -->
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>
