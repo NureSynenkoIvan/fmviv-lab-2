@@ -104,12 +104,11 @@ public class CheckersRules {
         return whiteTurn;
     }
 
-    /**
-     * Counts pieces of one colour.
-     *
-     * @param white count White pieces when true, otherwise Black
-     */
-    public int countPieces(boolean white) {
+    /*@ public normal_behavior
+      @   ensures 0 <= \result && \result <= 64;
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ int countPieces(boolean white) {
         int count = 0;
         for (int i = 0; i < 64; i++) {
             if (belongsTo(board[i], white)) {
@@ -291,8 +290,10 @@ public class CheckersRules {
         return false;
     }
 
-    /** Does the given side have any legal move (step or capture)? */
-    public boolean sideHasMove(boolean white) {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean sideHasMove(boolean white) {
         for (int i = 0; i < 64; i++) {
             if (!belongsTo(board[i], white)) {
                 continue;
@@ -396,11 +397,10 @@ public class CheckersRules {
         return mustContinue;
     }
 
-    /**
-     * Game result from the current position.
-     *
-     * @return 0 = ongoing, 1 = White wins, 2 = Black wins
-     */
+    /*@ public normal_behavior
+      @   ensures \result == 0 || \result == 1 || \result == 2;
+      @   assignable \nothing;
+      @*/
     public int winner() {
         if (countPieces(true) == 0) {
             return 2;
