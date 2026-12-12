@@ -1,6 +1,6 @@
-package ua.nure.kz;
+package ua.nure.fmviv;
 
-import ua.nure.kz.logic.CheckersRules;
+import ua.nure.fmviv.logic.CheckersRules;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;

@@ -1,4 +1,4 @@
-package ua.nure.kz;
+package ua.nure.fmviv;
 
 /**
  * Desktop entry point: launches the full KeY graphical user interface.

@@ -1,4 +1,4 @@
-package ua.nure.kz.logic;
+package ua.nure.fmviv.logic;
 
 public class GiveawaysRules extends CheckersRules {
 

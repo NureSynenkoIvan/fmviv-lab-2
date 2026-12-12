@@ -1,37 +1,5 @@
-package ua.nure.kz.logic;
+package ua.nure.fmviv.logic;
 
-/**
- * Pure rules engine for checkers (Ukrainian draughts).
- *
- * <p>This class intentionally has <b>no imports</b> and uses only primitive
- * arrays, so it can be loaded as a single self-contained file (its folder
- * contains only this file) without having to model Swing/AWT or any other
- * library. The Swing UI in {@code ua.nure.kz.CheckersApp} drives this engine.
- *
- * <p>Board encoding: a flat {@code int[64]} indexed by {@code row*8 + col}.
- * Row 0 is the top (Black's home rows), row 7 is the bottom (White's home rows).
- * Cell values:
- * <pre>
- *   0 = empty   1 = white man   2 = white king   3 = black man   4 = black king
- * </pre>
- * The promoted piece is a <i>king</i> ("дамка" in Ukrainian); the code keeps the
- * English term {@code KING} for the constants.
- *
- * <p>Ukrainian-draughts rules implemented here:
- * <ul>
- *   <li>Men step one square diagonally <b>forward</b> (White up, Black down).</li>
- *   <li>Men <b>capture in any diagonal direction</b> (forward and backward),
- *       jumping an adjacent enemy to the empty square just beyond.</li>
- *   <li>Kings are <b>flying</b>: they slide any number of empty squares along a
- *       diagonal, and capture by jumping a single distant enemy (only empty
- *       squares in between) to land on <i>any</i> empty square beyond it.</li>
- *   <li>Captures are mandatory and chain (multi-jump); the player is free to
- *       choose among available captures (no maximum-capture requirement).</li>
- *   <li>A man reaching the far row promotes; if it reaches that row <b>during a
- *       capture</b> it becomes a king at once and keeps capturing as a king.</li>
- * </ul>
- * Sides simply alternate — {@link #whiteTurn} flips each completed move.
- */
 public class CheckersRules {
 
     public static final int EMPTY = 0;
@@ -161,7 +129,6 @@ public class CheckersRules {
 
     // ---------------------------------------------------------- move geometry
 
-    /** Absolute value of {@code x}; a tiny helper so the file stays import-free. */
     /*@ private normal_behavior
       @   ensures \result == (x < 0 ? -x : x);
       @   assignable \nothing;
@@ -170,7 +137,6 @@ public class CheckersRules {
         return x < 0 ? -x : x;
     }
 
-    /** Is forward row movement {@code dr} legal for piece value {@code p}? */
     /*@ private normal_behavior
       @   assignable \nothing;
       @*/
@@ -187,11 +153,6 @@ public class CheckersRules {
         return false;
     }
 
-    /**
-     * Legal non-capturing step (fr,fc)->(tr,tc) for the given side. A man moves
-     * exactly one square diagonally forward; a flying king slides any distance
-     * along a clear diagonal.
-     */
     /*@ public normal_behavior
       @   assignable \nothing;
       @*/
@@ -230,12 +191,6 @@ public class CheckersRules {
         return true;
     }
 
-    /**
-     * Legal capturing jump (fr,fc)->(tr,tc) for the given side. A man jumps an
-     * adjacent enemy in any diagonal direction (distance 2). A flying king jumps
-     * a single distant enemy — with only empty squares in between — and may land
-     * on any empty square beyond it along the same diagonal.
-     */
     /*@ public normal_behavior
       @   assignable \nothing;
       @*/
@@ -283,11 +238,6 @@ public class CheckersRules {
         return enemies == 1;
     }
 
-    /**
-     * Can the given side's piece on (r,c) capture, scanning one diagonal
-     * direction {@code (sr,sc)}? Handles both the man's adjacent jump and the
-     * flying king's distant jump.
-     */
     /*@ private normal_behavior
       @   assignable \nothing;
       @*/
@@ -403,10 +353,6 @@ public class CheckersRules {
         return canCaptureFor(whiteTurn, r, c);
     }
 
-    /**
-     * Full legality of (fr,fc)->(tr,tc) for the side to move, honouring the
-     * mandatory-capture rule: if any capture exists, only captures are legal.
-     */
     /*@ public normal_behavior
       @   assignable \nothing;
       @*/
@@ -425,16 +371,6 @@ public class CheckersRules {
     }
 
     // --------------------------------------------------------------- mutation
-
-    /**
-     * Applies a move assumed legal (call {@link #isLegalMove} first). Handles the
-     * capture removal, promotion, and multi-jump chaining. For a flying king the
-     * single captured piece is found and removed anywhere along the travelled
-     * diagonal.
-     *
-     * @return {@code true} if the same piece must keep jumping (turn unchanged);
-     *         {@code false} if the move is complete and the turn has rotated.
-     */
     /*@ public normal_behavior
       @   requires isLegalMove(fr, fc, tr, tc);
       @   assignable board[*], whiteTurn;
