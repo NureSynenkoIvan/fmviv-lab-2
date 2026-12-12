@@ -46,11 +46,19 @@ public class CheckersRules {
     /** True when it is White's turn to move. White starts. */
     private boolean whiteTurn;
 
+    /*@ public normal_behavior
+      @   ensures isWhiteTurn();
+      @   assignable this.board, this.whiteTurn;
+      @*/
     public CheckersRules() {
         this.board = new int[64];
         reset();
     }
 
+    /*@ public normal_behavior
+      @   ensures isWhiteTurn();
+      @   assignable whiteTurn, board[*];
+      @*/
     public void reset() {
         for (int i = 0; i < 64; i++) {
             int r = i / 8;
@@ -72,35 +80,68 @@ public class CheckersRules {
 
     // ----------------------------------------------------------------- queries
 
-    public static boolean inBounds(int r, int c) {
+    /*@ public normal_behavior
+      @   ensures \result <==> (0 <= r && r < 8 && 0 <= c && c < 8);
+      @   assignable \nothing;
+      @*/
+    public static /*@ pure @*/ boolean inBounds(int r, int c) {
         return 0 <= r && r < 8 && 0 <= c && c < 8;
     }
 
-    public static int index(int r, int c) {
+    /*@ public normal_behavior
+      @   ensures \result == r * 8 + c;
+      @   assignable \nothing;
+      @*/
+    public static /*@ pure @*/ int index(int r, int c) {
         return r * 8 + c;
     }
 
-    public int pieceAt(int r, int c) {
+    /*@ public normal_behavior
+      @   requires 0 <= r && r < 8 && 0 <= c && c < 8;
+      @   ensures \result == board[r * 8 + c];
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ int pieceAt(int r, int c) {
         return board[r * 8 + c];
     }
 
-    public static boolean isWhite(int p) {
+    /*@ public normal_behavior
+      @   ensures \result <==> (p == WHITE_MAN || p == WHITE_KING);
+      @   assignable \nothing;
+      @*/
+    public static /*@ pure @*/ boolean isWhite(int p) {
         return p == WHITE_MAN || p == WHITE_KING;
     }
 
-    public static boolean isBlack(int p) {
+    /*@ public normal_behavior
+      @   ensures \result <==> (p == BLACK_MAN || p == BLACK_KING);
+      @   assignable \nothing;
+      @*/
+    public static /*@ pure @*/ boolean isBlack(int p) {
         return p == BLACK_MAN || p == BLACK_KING;
     }
 
-    public static boolean isKing(int p) {
+    /*@ public normal_behavior
+      @   ensures \result <==> (p == WHITE_KING || p == BLACK_KING);
+      @   assignable \nothing;
+      @*/
+    public static /*@ pure @*/ boolean isKing(int p) {
         return p == WHITE_KING || p == BLACK_KING;
     }
 
-    public static boolean belongsTo(int p, boolean white) {
+    /*@ public normal_behavior
+      @   ensures \result <==> ((white && isWhite(p)) || (!white && isBlack(p)));
+      @   assignable \nothing;
+      @*/
+    public static /*@ pure @*/ boolean belongsTo(int p, boolean white) {
         return white ? isWhite(p) : isBlack(p);
     }
 
-    public boolean isWhiteTurn() {
+    /*@ public normal_behavior
+      @   ensures \result == whiteTurn;
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean isWhiteTurn() {
         return whiteTurn;
     }
 
@@ -121,12 +162,19 @@ public class CheckersRules {
     // ---------------------------------------------------------- move geometry
 
     /** Absolute value of {@code x}; a tiny helper so the file stays import-free. */
-    private static int abs(int x) {
+    /*@ private normal_behavior
+      @   ensures \result == (x < 0 ? -x : x);
+      @   assignable \nothing;
+      @*/
+    private static /*@ pure @*/ int abs(int x) {
         return x < 0 ? -x : x;
     }
 
     /** Is forward row movement {@code dr} legal for piece value {@code p}? */
-    private static boolean forwardOk(int p, int dr) {
+    /*@ private normal_behavior
+      @   assignable \nothing;
+      @*/
+    private static /*@ pure @*/ boolean forwardOk(int p, int dr) {
         if (isKing(p)) {
             return true;
         }
@@ -144,7 +192,10 @@ public class CheckersRules {
      * exactly one square diagonally forward; a flying king slides any distance
      * along a clear diagonal.
      */
-    public boolean isSimpleStepFor(boolean white, int fr, int fc, int tr, int tc) {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean isSimpleStepFor(boolean white, int fr, int fc, int tr, int tc) {
         if (!inBounds(fr, fc) || !inBounds(tr, tc)) {
             return false;
         }
@@ -185,7 +236,10 @@ public class CheckersRules {
      * a single distant enemy — with only empty squares in between — and may land
      * on any empty square beyond it along the same diagonal.
      */
-    public boolean isCaptureStepFor(boolean white, int fr, int fc, int tr, int tc) {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean isCaptureStepFor(boolean white, int fr, int fc, int tr, int tc) {
         if (!inBounds(fr, fc) || !inBounds(tr, tc)) {
             return false;
         }
@@ -234,7 +288,10 @@ public class CheckersRules {
      * direction {@code (sr,sc)}? Handles both the man's adjacent jump and the
      * flying king's distant jump.
      */
-    private boolean canCaptureDir(boolean white, int r, int c, int sr, int sc) {
+    /*@ private normal_behavior
+      @   assignable \nothing;
+      @*/
+    private /*@ pure @*/ boolean canCaptureDir(boolean white, int r, int c, int sr, int sc) {
         int p = board[r * 8 + c];
         if (!belongsTo(p, white)) {
             return false;
@@ -273,7 +330,10 @@ public class CheckersRules {
     }
 
     /** Can the given side's piece on (r,c) capture in any diagonal direction? */
-    public boolean canCaptureFor(boolean white, int r, int c) {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean canCaptureFor(boolean white, int r, int c) {
         return canCaptureDir(white, r, c, -1, -1)
             || canCaptureDir(white, r, c, -1, 1)
             || canCaptureDir(white, r, c, 1, -1)
@@ -281,7 +341,10 @@ public class CheckersRules {
     }
 
     /** Does the given side have any capture available anywhere? */
-    public boolean sideHasCapture(boolean white) {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean sideHasCapture(boolean white) {
         for (int i = 0; i < 64; i++) {
             if (belongsTo(board[i], white) && canCaptureFor(white, i / 8, i % 8)) {
                 return true;
@@ -316,15 +379,27 @@ public class CheckersRules {
 
     // ---- convenience wrappers bound to the side to move (used by the UI) ----
 
-    public boolean isSimpleStep(int fr, int fc, int tr, int tc) {
+    /*@ public normal_behavior
+      @   ensures \result == isSimpleStepFor(isWhiteTurn(), fr, fc, tr, tc);
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean isSimpleStep(int fr, int fc, int tr, int tc) {
         return isSimpleStepFor(whiteTurn, fr, fc, tr, tc);
     }
 
-    public boolean isCaptureStep(int fr, int fc, int tr, int tc) {
+    /*@ public normal_behavior
+      @   ensures \result == isCaptureStepFor(isWhiteTurn(), fr, fc, tr, tc);
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean isCaptureStep(int fr, int fc, int tr, int tc) {
         return isCaptureStepFor(whiteTurn, fr, fc, tr, tc);
     }
 
-    public boolean canCapture(int r, int c) {
+    /*@ public normal_behavior
+      @   ensures \result == canCaptureFor(isWhiteTurn(), r, c);
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean canCapture(int r, int c) {
         return canCaptureFor(whiteTurn, r, c);
     }
 
@@ -332,7 +407,10 @@ public class CheckersRules {
      * Full legality of (fr,fc)->(tr,tc) for the side to move, honouring the
      * mandatory-capture rule: if any capture exists, only captures are legal.
      */
-    public boolean isLegalMove(int fr, int fc, int tr, int tc) {
+    /*@ public normal_behavior
+      @   assignable \nothing;
+      @*/
+    public /*@ pure @*/ boolean isLegalMove(int fr, int fc, int tr, int tc) {
         if (!inBounds(fr, fc)) {
             return false;
         }
@@ -357,6 +435,10 @@ public class CheckersRules {
      * @return {@code true} if the same piece must keep jumping (turn unchanged);
      *         {@code false} if the move is complete and the turn has rotated.
      */
+    /*@ public normal_behavior
+      @   requires isLegalMove(fr, fc, tr, tc);
+      @   assignable board[*], whiteTurn;
+      @*/
     public boolean applyMove(int fr, int fc, int tr, int tc) {
         boolean capture = isCaptureStepFor(whiteTurn, fr, fc, tr, tc);
         int from = fr * 8 + fc;
